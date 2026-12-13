@@ -1,7 +1,12 @@
 import { traceQuery } from "@/db/trace";
 import { type Message } from "discord.js";
 import { Tokenizr } from "tokenizr";
-import { markov4PrefixTable, markov4Table, usersTable } from "./db/schema";
+import {
+    markov4PrefixTable,
+    markov4Table,
+    messagesTable,
+    usersTable,
+} from "./db/schema";
 import { db } from "./db";
 import { eq } from "drizzle-orm";
 
@@ -62,7 +67,10 @@ async function getOrCreatePrefixId(
 }
 
 async function insertMarkovRow(
-    messageId: string,
+    source: Pick<
+        typeof messagesTable.$inferSelect,
+        "messageId" | "guildId" | "channelId" | "userId"
+    >,
     word5: string | null,
     prefixId: number,
     nextPrefixId: number | null,
@@ -70,7 +78,10 @@ async function insertMarkovRow(
 ) {
     await traceQuery(
         (transaction ?? db).insert(markov4Table).values({
-            messageId,
+            messageId: source.messageId,
+            guildId: source.guildId,
+            channelId: source.channelId,
+            userId: source.userId,
             word5,
             prefixId,
             nextPrefixId,
@@ -85,13 +96,20 @@ export async function addMessageToMarkov4(
     if (message.author.bot || message.content.trim().length === 0) {
         return;
     }
-    const user = await traceQuery(
+    const [storedMessage] = await traceQuery(
         (transaction ?? db)
-            .select({ optedOut: usersTable.optedOut })
-            .from(usersTable)
-            .where(eq(usersTable.userId, message.author.id)),
+            .select({
+                messageId: messagesTable.messageId,
+                guildId: messagesTable.guildId,
+                channelId: messagesTable.channelId,
+                userId: messagesTable.userId,
+                optedOut: usersTable.optedOut,
+            })
+            .from(messagesTable)
+            .leftJoin(usersTable, eq(usersTable.userId, messagesTable.userId))
+            .where(eq(messagesTable.messageId, message.id)),
     );
-    if (user[0]?.optedOut) return;
+    if (!storedMessage || storedMessage.optedOut) return;
 
     const prefix: (string | null)[] = [null, null, null, null];
     for (const token of tokenize(message.content)) {
@@ -107,7 +125,7 @@ export async function addMessageToMarkov4(
             prefix[3]!,
             token,
         );
-        await insertMarkovRow(message.id, token, prefixId, nextPrefixId);
+        await insertMarkovRow(storedMessage, token, prefixId, nextPrefixId);
         prefix.shift();
         prefix.push(token);
     }
@@ -117,5 +135,5 @@ export async function addMessageToMarkov4(
         prefix[2]!,
         prefix[3]!,
     );
-    await insertMarkovRow(message.id, null, prefixId, null);
+    await insertMarkovRow(storedMessage, null, prefixId, null);
 }

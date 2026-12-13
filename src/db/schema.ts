@@ -61,6 +61,9 @@ export const markov4Table = sqliteTable(
         messageId: discordId()
             .notNull()
             .references(() => messagesTable.messageId),
+        guildId: discordId().references(() => guildsTable.guildId),
+        channelId: discordId(),
+        userId: discordId().references(() => usersTable.userId),
         prefixId: integer()
             .notNull()
             .references(() => markov4PrefixTable.prefixId),
@@ -68,6 +71,22 @@ export const markov4Table = sqliteTable(
         word5: text(),
     },
     (table) => [
+        /* matches the pattern
+           /imitate user
+        */
+        index("markov4_guild_prefix_idx").on(
+            table.guildId,
+            table.prefixId,
+            table.userId,
+        ),
+        /* matches the pattern
+           /imitate user channel
+        */
+        index("markov4_channel_prefix_idx").on(
+            table.channelId,
+            table.prefixId,
+            table.userId,
+        ),
         index("markov4_prefix_idx_covering_messageId").on(
             table.prefixId,
             table.messageId,

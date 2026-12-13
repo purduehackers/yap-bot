@@ -1,0 +1,385 @@
+{
+  "id": "99e5152c-19ae-4317-bcfe-8e83df4b3b7a",
+  "prevId": "ec0346d5-61fe-4279-a96e-23c2555cfbb5",
+  "version": "6",
+  "dialect": "sqlite",
+  "tables": {
+    "guilds": {
+      "name": "guilds",
+      "columns": {
+        "guildId": {
+          "name": "guildId",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "markov4_prefix": {
+      "name": "markov4_prefix",
+      "columns": {
+        "prefixId": {
+          "name": "prefixId",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "word1": {
+          "name": "word1",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "word2": {
+          "name": "word2",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "word3": {
+          "name": "word3",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "word4": {
+          "name": "word4",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "idx_markov4_prefix_prefix": {
+          "name": "idx_markov4_prefix_prefix",
+          "columns": [
+            "word1",
+            "word2",
+            "word3",
+            "word4"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "markov4": {
+      "name": "markov4",
+      "columns": {
+        "messageId": {
+          "name": "messageId",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "guildId": {
+          "name": "guildId",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "channelId": {
+          "name": "channelId",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "userId": {
+          "name": "userId",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "prefixId": {
+          "name": "prefixId",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "nextPrefixId": {
+          "name": "nextPrefixId",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "word5": {
+          "name": "word5",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "markov4_guild_prefix_idx": {
+          "name": "markov4_guild_prefix_idx",
+          "columns": [
+            "guildId",
+            "prefixId",
+            "userId"
+          ],
+          "isUnique": false
+        },
+        "markov4_channel_prefix_idx": {
+          "name": "markov4_channel_prefix_idx",
+          "columns": [
+            "channelId",
+            "prefixId",
+            "userId"
+          ],
+          "isUnique": false
+        },
+        "markov4_prefix_idx_covering_messageId": {
+          "name": "markov4_prefix_idx_covering_messageId",
+          "columns": [
+            "prefixId",
+            "messageId"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "markov4_messageId_messages_messageId_fk": {
+          "name": "markov4_messageId_messages_messageId_fk",
+          "tableFrom": "markov4",
+          "columnsFrom": [
+            "messageId"
+          ],
+          "tableTo": "messages",
+          "columnsTo": [
+            "messageId"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "markov4_guildId_guilds_guildId_fk": {
+          "name": "markov4_guildId_guilds_guildId_fk",
+          "tableFrom": "markov4",
+          "columnsFrom": [
+            "guildId"
+          ],
+          "tableTo": "guilds",
+          "columnsTo": [
+            "guildId"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "markov4_userId_users_userId_fk": {
+          "name": "markov4_userId_users_userId_fk",
+          "tableFrom": "markov4",
+          "columnsFrom": [
+            "userId"
+          ],
+          "tableTo": "users",
+          "columnsTo": [
+            "userId"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "markov4_prefixId_markov4_prefix_prefixId_fk": {
+          "name": "markov4_prefixId_markov4_prefix_prefixId_fk",
+          "tableFrom": "markov4",
+          "columnsFrom": [
+            "prefixId"
+          ],
+          "tableTo": "markov4_prefix",
+          "columnsTo": [
+            "prefixId"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "markov4_nextPrefixId_markov4_prefix_prefixId_fk": {
+          "name": "markov4_nextPrefixId_markov4_prefix_prefixId_fk",
+          "tableFrom": "markov4",
+          "columnsFrom": [
+            "nextPrefixId"
+          ],
+          "tableTo": "markov4_prefix",
+          "columnsTo": [
+            "prefixId"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "messages": {
+      "name": "messages",
+      "columns": {
+        "messageId": {
+          "name": "messageId",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "userId": {
+          "name": "userId",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "guildId": {
+          "name": "guildId",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "channelId": {
+          "name": "channelId",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "timestamp": {
+          "name": "timestamp",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "content": {
+          "name": "content",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "messages_guildId": {
+          "name": "messages_guildId",
+          "columns": [
+            "guildId"
+          ],
+          "isUnique": false
+        },
+        "messages_guildId_userId_idx": {
+          "name": "messages_guildId_userId_idx",
+          "columns": [
+            "guildId",
+            "userId"
+          ],
+          "isUnique": false
+        },
+        "messages_channelId_idx": {
+          "name": "messages_channelId_idx",
+          "columns": [
+            "channelId"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "messages_userId_users_userId_fk": {
+          "name": "messages_userId_users_userId_fk",
+          "tableFrom": "messages",
+          "columnsFrom": [
+            "userId"
+          ],
+          "tableTo": "users",
+          "columnsTo": [
+            "userId"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "messages_guildId_guilds_guildId_fk": {
+          "name": "messages_guildId_guilds_guildId_fk",
+          "tableFrom": "messages",
+          "columnsFrom": [
+            "guildId"
+          ],
+          "tableTo": "guilds",
+          "columnsTo": [
+            "guildId"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "users": {
+      "name": "users",
+      "columns": {
+        "userId": {
+          "name": "userId",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "username": {
+          "name": "username",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "optedOut": {
+          "name": "optedOut",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
+        },
+        "isBot": {
+          "name": "isBot",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    }
+  },
+  "views": {},
+  "enums": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  },
+  "internal": {
+    "indexes": {}
+  }
+}

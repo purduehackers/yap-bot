@@ -1,8 +1,8 @@
 import * as Sentry from "@sentry/bun";
 import { traceQuery } from "@/db/trace";
-import { and, count, eq, min, sql } from "drizzle-orm";
+import { and, eq, min, sql } from "drizzle-orm";
 import { db } from "./db";
-import { markov4PrefixTable, markov4Table, messagesTable } from "./db/schema";
+import { markov4PrefixTable, markov4Table } from "./db/schema";
 import { tokenize } from "./train";
 
 export class CannotExtrapolate extends Error {
@@ -53,34 +53,40 @@ export async function generateSentence(
                 console.log({ prefixResult });
                 let prefixId: number | null = prefixResult[0]?.prefixId ?? null;
                 while (prefixId !== null) {
+                    const picked = tx
+                        .select({
+                            key: min(sql`RANDOM()`).as("random_key"),
+                            selectedRowId: sql<number>`rowid`.as(
+                                "selected_rowid",
+                            ),
+                        })
+                        .from(markov4Table)
+                        .where(
+                            and(
+                                eq(markov4Table.prefixId, prefixId),
+                                channelId
+                                    ? eq(markov4Table.channelId, channelId)
+                                    : eq(markov4Table.guildId, guildId),
+                                authorId
+                                    ? eq(markov4Table.userId, authorId)
+                                    : undefined,
+                            ),
+                        )
+                        .as("picked");
                     const tokenResult = await traceQuery(
                         tx
                             .select({
-                                key: min(sql`RANDOM()`),
+                                key: picked.key,
                                 word5: markov4Table.word5,
-                                messageId: messagesTable.messageId,
-                                channelId: messagesTable.channelId,
-                                guildId: messagesTable.guildId,
+                                messageId: markov4Table.messageId,
+                                channelId: markov4Table.channelId,
+                                guildId: markov4Table.guildId,
                                 nextPrefixId: markov4Table.nextPrefixId,
                             })
-                            .from(markov4Table)
+                            .from(picked)
                             .innerJoin(
-                                messagesTable,
-                                eq(
-                                    markov4Table.messageId,
-                                    messagesTable.messageId,
-                                ),
-                            )
-                            .where(
-                                and(
-                                    eq(markov4Table.prefixId, prefixId),
-                                    channelId
-                                        ? eq(messagesTable.channelId, channelId)
-                                        : eq(messagesTable.guildId, guildId),
-                                    authorId
-                                        ? eq(messagesTable.userId, authorId)
-                                        : undefined,
-                                ),
+                                markov4Table,
+                                sql`${markov4Table}.rowid = ${picked.selectedRowId}`,
                             ),
                     );
                     console.log({ tokenResult });
@@ -89,7 +95,8 @@ export async function generateSentence(
                     isFirstToken = false;
                     tokens.push(token);
                     const citation: CitedMessage | undefined =
-                        tokenResult[0]?.guildId != null
+                        tokenResult[0]?.guildId != null &&
+                        tokenResult[0]?.channelId != null
                             ? {
                                   token,
                                   messageId: tokenResult[0].messageId,
